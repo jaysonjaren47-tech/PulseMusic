@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Sound bars forming a pulse -->
+    <path android:fillColor="#FFFFFF" android:pathData="M30,50a3,3 0 0 1 6,0v8a3,3 0 0 1 -6,0z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M41,40a3,3 0 0 1 6,0v28a3,3 0 0 1 -6,0z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M52,30a3,3 0 0 1 6,0v48a3,3 0 0 1 -6,0z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M63,40a3,3 0 0 1 6,0v28a3,3 0 0 1 -6,0z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M74,50a3,3 0 0 1 6,0v8a3,3 0 0 1 -6,0z" />
+</vector>
