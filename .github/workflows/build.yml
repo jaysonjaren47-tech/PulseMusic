@@ -1,0 +1,70 @@
+name: Build APK
+
+on:
+  push:
+    paths:
+      - 'PulseMusic.zip'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack project from zip
+        run: |
+          if [ -f PulseMusic.zip ]; then
+            unzip -q -o PulseMusic.zip -d _unpacked
+            cp -r _unpacked/PulseMusic/. .
+            rm -rf _unpacked
+          fi
+          ls -A
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build debug APK
+        id: build
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ./gradlew assembleDebug --no-daemon --console=plain --stacktrace 2>&1 | tee build.log
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PulseMusic-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Save the unpacked source files into the repo
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A -- . ':!.github' ':!build.log'
+          git diff --cached --quiet || (git commit -m "Add project source files" && git push)
+
+      - name: Save build log (always)
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/keep
+          {
+            echo "run=$GITHUB_RUN_ID build_step=${{ steps.build.outcome }} job=${{ job.status }}"
+            if [ -f build.log ]; then tail -n 600 build.log; else echo "build.log missing: the build step never started"; ls -A; fi
+          } > /tmp/keep/build-log.txt
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout -q --orphan build-logs
+          git rm -rfq --cached . || true
+          cp /tmp/keep/build-log.txt ./build-log.txt
+          git add build-log.txt
+          git commit -qm "Build log for run $GITHUB_RUN_ID"
+          git push -q --force origin build-logs
